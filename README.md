@@ -110,7 +110,9 @@ Un **TSV** separa sus columnas con tabuladores. Cada fila describe un alineamien
 
 ## 3. Cierra la sesión y guarda el resultado
 
-Ejecuta `exit` para volver a la terminal de Codespaces. Si quieres descargar el TSV, cópialo primero a la carpeta de trabajo del editor. Sustituye `123` por el identificador que mostró tu búsqueda.
+Si el prompt empieza por `hpc@`, ejecuta `exit` para cerrar la sesión SSH. En la terminal de Codespaces, ejecuta `whoami` y comprueba que muestra `alumno`.
+
+Desde la carpeta del repositorio en esa terminal, copia el TSV para poder descargarlo desde el explorador del editor. Sustituye `123` por el identificador de tu trabajo.
 
 ```bash
 ssh hpc@hpc-local 'cat ~/practica/resultados/hits-123.tsv' > hits.tsv
@@ -123,6 +125,7 @@ ssh hpc@hpc-local 'cat ~/practica/resultados/hits-123.tsv' > hits.tsv
 | `No such file or directory` al abrir un script | Ejecuta `whoami`. Si ves `alumno`, entra con `ssh hpc@hpc-local`. Dentro de la sesión SSH, ejecuta `cd ~/practica`. |
 | Una variable de trabajo está vacía | Vuelve a ejecutar su línea de envío y comprueba que `sbatch` no dio un error. |
 | La cola está vacía y falta el TSV | Abre `blast-<id>.out` sustituyendo `<id>` por el número del trabajo. El registro puede explicar el fallo. |
+| `Load key "/run/aula-ssh/cliente": Permission denied` al copiar el TSV | La clave de SSH pertenece a `alumno`. Si `whoami` muestra `hpc`, ejecuta `exit` y repite la copia desde la terminal de Codespaces como `alumno`. |
 | SSH devuelve `Connection refused` o `Permission denied` | Comprueba que Codespaces terminó de arrancar y que estás usando `ssh hpc@hpc-local`. Si persiste, pasa el mensaje al docente. |
 | Codespaces indica que no tienes cuota o acceso | Avisa al docente antes de contratar un plan o cambiar la facturación. |
 | `sinfo` no conecta o el nodo figura como `down` | Copia el mensaje y pásaselo al docente. |
