@@ -1,12 +1,20 @@
 # Aula de HPC con Slurm y BLAST+
 
-**Duración orientativa: 35–45 minutos.** Desde la terminal de Codespaces entrarás por SSH al HPC simulado, enviarás trabajos con Slurm y compararás secuencias con BLAST+. Solo necesitas una cuenta de GitHub con acceso a Codespaces y el enlace del docente. La práctica presupone manejo básico de la terminal Linux e introduce Slurm, FASTA y BLAST+.
+**Duración orientativa: 35–45 minutos.**
 
-Un **trabajo** es una tarea que Slurm ejecuta a partir de un script. La **cola** muestra los trabajos que esperan y los que están en ejecución. El **nodo** es la máquina que los ejecuta. Cada Codespace simula un clúster de un solo nodo y tiene su propia cola.
+Desde la terminal de Codespaces entrarás por SSH al HPC simulado, enviarás trabajos con Slurm y compararás secuencias con BLAST+. Solo necesitas una cuenta de GitHub con acceso a Codespaces y el enlace:  
+* [Repositorio del aula HPC del Diploma de Bioinformática](https://github.com/UPOBioinfo/aula-hpc-diploma-bioinfo-upo)
+
+La práctica presupone manejo básico de la terminal Linux y conocimientos de FASTA/BLAST+, e introduce Slurm.
+
+Un **trabajo** es una tarea que Slurm ejecuta a partir de un script. La **cola** muestra los trabajos que esperan y los que están en ejecución. El **nodo** es la máquina que los ejecuta. Cada Codespace por separado simula un clúster de un solo nodo y tiene su propia cola.
+
+> [!IMPORTANT]
+> Recuerda que, antes de nada, debes crear una cuenta de usuario en [GitHub](https://github.com/signup).
 
 ## 0. Entra al HPC simulado por SSH
 
-1. Inicia sesión en GitHub y abre el enlace del docente.
+1. Inicia sesión en GitHub y abre el [enlace](https://github.com/UPOBioinfo/aula-hpc-diploma-bioinfo-upo).
 2. Pulsa **Create codespace**. Si puedes elegir máquina, usa la de **2 núcleos**.
 3. Abre **Terminal → New Terminal** y ejecuta:
 
@@ -16,7 +24,7 @@ Un **trabajo** es una tarea que Slurm ejecuta a partir de un script. La **cola**
 
    `hpc` es tu usuario dentro del HPC simulado. `hpc-local` es el nombre del servidor SSH, que se ejecuta dentro de tu Codespace. La clave de la sesión y la huella del servidor se preparan al arrancar el entorno.
 
-4. Confirma que has entrado como `hpc`, ve a la carpeta de prácticas y comprueba Slurm y BLAST+.
+4. Confirma que has entrado como `hpc`, entrando a la carpeta de prácticas y comprueba que funcionan tanto Slurm como BLAST+.
 
    ```bash
    whoami
@@ -25,7 +33,9 @@ Un **trabajo** es una tarea que Slurm ejecuta a partir de un script. La **cola**
    blastn -version
    ```
 
-   `whoami` debe mostrar `hpc`. En `sinfo` busca la partición `docencia`, el nodo `aula01` y el estado `idle` (disponible). Haz los dos ejercicios siguientes dentro de esta sesión SSH. Conserva la sesión para mantener los identificadores guardados.
+   `whoami` debe mostrar `hpc`. En `sinfo` busca la partición `docencia`, el nodo `aula01` y el estado `idle` (disponible).
+
+   Haz los dos ejercicios siguientes dentro de esta sesión SSH. Conserva la sesión para mantener los identificadores guardados.
 
 ## 1. Envía dos trabajos y observa la cola
 
@@ -33,7 +43,7 @@ Un **trabajo** es una tarea que Slurm ejecuta a partir de un script. La **cola**
 cat 01-cola.sbatch
 ```
 
-En el script, las líneas `#SBATCH` indican a Slurm qué recursos reservar y dónde guardar la salida. Las demás líneas son los comandos del trabajo. La línea `sleep 120` hace que dure unos dos minutos.
+En el script, las líneas `#SBATCH` indican a Slurm qué recursos reservar y dónde guardar la salida. Las demás líneas son los comandos del trabajo. La línea `sleep 120` hace que la tarea artificial dure al menos 2 minutos, y de ese modo nos permita ejecutar un segundo trabajo antes de que finalice el primero.
 
 ```bash
 primero=$(sbatch --parsable 01-cola.sbatch)
@@ -42,7 +52,9 @@ printf 'Identificadores: %s y %s\n' "$primero" "$segundo"
 squeue -u "$USER"
 ```
 
-`sbatch` envía el script. Con `--parsable`, devuelve el identificador que guardamos en `primero` o `segundo`. `squeue` muestra los trabajos activos y pendientes.
+`sbatch` envía el script. Con `--parsable`, devuelve el identificador que guardamos en las variables `primero` o `segundo`. Finalmente, `squeue` muestra los trabajos activos y pendientes de tu usuario (si hubiera más usuarios, `squeue` sin el argumento `-u` devolvería los trabajos de todos los usuarios del clúster.
+
+Ten en cuenta que, si ejecutaras únicamente el comando sbatch sin asignar su salida a una variable, el trabajo se enviaría igualmente, pero su identificador no quedaría almacenado en ninguna variable.
 
 | Estado | Significado | Qué verás aquí |
 |---|---|---|
@@ -69,7 +81,7 @@ cat "cola-${primero}.out"
 
 ## 2. Compara una secuencia con BLAST+
 
-Un **FASTA** es un archivo de texto. Cada secuencia empieza con una cabecera que comienza por `>`, seguida por las letras de la secuencia. Aquí todas las secuencias son sintéticas.
+Recuerda que un **FASTA** es un archivo de texto en el que cada secuencia empieza con una cabecera que comienza por `>`, seguida por las letras de la secuencia.
 
 ```bash
 cat datos/consulta.fasta
@@ -77,7 +89,14 @@ head datos/referencias.fasta
 cat 02-blast.sbatch
 ```
 
-La **consulta** es la secuencia que buscas. La **base de referencia** contiene las secuencias con las que la comparas. Ya está indexada con `makeblastdb`. `blastn` busca regiones de ADN que se parezcan a la consulta.
+> [!IMPORTANT]
+> **Participación en el foro**
+>
+> Revisa el script con extensión `.sbatch`. En él se indica a SLURM qué recursos del clúster vamos a utilizar y qué queremos ejecutar.
+>
+> Comenta en el foro de discusión qué hace cada una de las líneas del script. Por favor, que cada uno/a comente únicamente una línea, siguiendo el orden en el que aparecen. Así, iremos avanzando línea por línea hasta que hayamos revisado el script al completo.
+
+La **consulta** es la secuencia problema. La **base de referencia** contiene las secuencias con las que la comparas (en este caso sólo dos). La base de datos Ya está indexada con `makeblastdb`. De este modo, `blastn` busca regiones de ADN que se parezcan a la consulta.
 
 ```bash
 busqueda=$(sbatch --parsable 02-blast.sbatch)
@@ -93,7 +112,7 @@ cat "blast-${busqueda}.out"
 head "resultados/hits-${busqueda}.tsv"
 ```
 
-Un **TSV** separa sus columnas con tabuladores. Cada fila describe un alineamiento entre una región de la consulta y una región de una referencia.
+Un **TSV** en un fichero en el que se separan sus columnas con tabuladores. Cada fila describe un alineamiento entre una región de la consulta y una región de una referencia.
 
 | Columna | Qué indica |
 |---|---|
