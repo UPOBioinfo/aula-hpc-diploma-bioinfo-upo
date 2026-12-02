@@ -199,12 +199,6 @@ Busca ahora las líneas de la secuencia de consulta que contienen el patrón `AT
 grep "ATG" datos/consulta.fasta
 ```
 
-Podemos utilizar la opción `--color` para resaltar las coincidencias en la terminal:
-
-```bash
-grep --color=always "ATG" datos/consulta.fasta
-```
-
 Si queremos conocer el número de veces que aparece este patrón, podemos combinar `grep` y `wc` mediante una tubería:
 
 ```bash
@@ -257,7 +251,8 @@ ssh hpc@hpc-local 'cat ~/practica/resultados/hits-123.tsv' > hits.tsv
 | SSH devuelve `Connection refused` o `Permission denied` | Comprueba que Codespaces terminó de arrancar y que estás usando `ssh hpc@hpc-local`. Si persiste, pasa el mensaje al docente. |
 | Codespaces indica que no tienes cuota o acceso | Avisa al docente antes de contratar un plan o cambiar la facturación. |
 | `sinfo` no conecta o el nodo figura como `down` | Copia el mensaje y pásaselo al docente. |
+| `salloc` se queda esperando con el mensaje `queued and waiting for resources` | Pulsa `Ctrl+C` y ejecuta `squeue` y `sinfo`. Si el nodo aparece como `alloc`, hay otro trabajo ocupándolo. Espera a que termine o cancélalo con `scancel ID`, sustituyendo `ID` por el identificador del trabajo. |
+| `scancel` devuelve `Access/permission denied` | Comprueba con `squeue` a qué usuario pertenece el trabajo. Si pertenece a `alumno` y estás conectado como `hpc`, sal de la conexión SSH con `exit` y cancela el trabajo desde la terminal de Codespaces. Recuerda volver a conectarte mediante `ssh hpc@hpc-local`. |
+| El trabajo aparece en estado `CG` o el nodo en estado `comp` | Slurm está finalizando el trabajo y liberando los recursos. Espera unos segundos y ejecuta nuevamente `sinfo`. Cuando el nodo aparezca como `idle`, podrás solicitar una nueva reserva. |
 
 Guarda los archivos que necesites. En [Tus Codespaces](https://github.com/codespaces), abre el menú de tu entorno y elige **Stop codespace** cuando termines.
-
-[Preparación y prueba para el docente](DOCENTE.md)
