@@ -1,6 +1,6 @@
 # Aula de HPC con Slurm y BLAST+
 
-**Duración orientativa: 35–45 minutos.**
+**Duración orientativa: 1 hora.**
 
 Desde la terminal de Codespaces entrarás por SSH al HPC simulado, enviarás trabajos con Slurm y compararás secuencias con BLAST+. Solo necesitas una cuenta de GitHub con acceso a Codespaces y el enlace:  
 * [Repositorio del aula HPC del Diploma de Bioinformática](https://github.com/UPOBioinfo/aula-hpc-diploma-bioinfo-upo)
