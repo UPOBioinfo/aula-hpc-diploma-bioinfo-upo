@@ -127,9 +127,118 @@ Un **TSV** en un fichero en el que se separan sus columnas con tabuladores. Cada
 
 **Busca en el script** dónde se pide una CPU a Slurm y cómo se indica a BLAST que use ese número de hilos.
 
-## 3. Cierra la sesión y guarda el resultado
 
-Si el prompt empieza por `hpc@`, ejecuta `exit` para cerrar la sesión SSH. En la terminal de Codespaces, ejecuta `whoami` y comprueba que muestra `alumno`.
+### 3 Solicita una sesión interactiva
+
+Comprueba primero que estás dentro del HPC simulado y en la carpeta de prácticas:
+
+```bash
+whoami
+cd ~/practica
+sinfo
+```
+
+Vamos a solicitar recursos al clúster para trabajar de manera interactiva:
+
+```bash
+salloc -J interactivo -p docencia -N 1 -n 1 -t 00:10:00
+```
+
+El comando `salloc` permite reservar recursos del clúster. Sus opciones indican:
+
+| Opción | Significado |
+|---|---|
+| `-J interactivo` | Nombre del trabajo. |
+| `-p docencia` | Partición que vamos a utilizar. |
+| `-N 1` | Número de nodos solicitados. |
+| `-n 1` | Número de tareas solicitadas. |
+| `-t 00:10:00` | Tiempo máximo de la reserva. |
+
+Si los recursos están disponibles, Slurm nos concederá la reserva. En caso contrario, tendremos que esperar.
+
+Una vez concedida, ejecuta:
+
+```bash
+srun --pty bash
+```
+
+Este comando abre una terminal interactiva en el nodo de cálculo utilizando los recursos que acabamos de reservar.
+
+Comprueba los recursos asignados:
+
+```bash
+hostname
+echo "$SLURM_JOB_ID"
+echo "$SLURM_NTASKS"
+squeue -u "$USER"
+```
+
+Comprueba el identificador de tu trabajo, el número de tareas solicitadas y el estado del trabajo en la cola. Deberías encontrar un trabajo llamado `interactivo` en estado `R` (en ejecución).
+
+Ejecuta comandos en la sesión interactiva.
+
+Ahora puedes ejecutar comandos directamente, sin necesidad de preparar un script con extensión `.sbatch`.
+
+Vamos a trabajar con los archivos FASTA que hemos utilizado en el apartado anterior.
+
+```bash
+cd ~/practica
+ls -lh datos/
+cat datos/consulta.fasta
+```
+
+Cuenta el número de secuencias presentes en el archivo de referencias:
+
+```bash
+grep -c "^>" datos/referencias.fasta
+```
+
+Busca ahora las líneas de la secuencia de consulta que contienen el patrón `ATG`:
+
+```bash
+grep "ATG" datos/consulta.fasta
+```
+
+Podemos utilizar la opción `--color` para resaltar las coincidencias en la terminal:
+
+```bash
+grep --color=always "ATG" datos/consulta.fasta
+```
+
+Si queremos conocer el número de veces que aparece este patrón, podemos combinar `grep` y `wc` mediante una tubería:
+
+```bash
+grep -o "ATG" datos/consulta.fasta | wc -l
+```
+
+La opción `-o` de `grep` muestra únicamente cada coincidencia encontrada, mientras que `wc -l` cuenta el número de líneas obtenidas.
+
+**Prueba** a realizar la misma búsqueda utilizando otros patrones, como `TAA`, `TAG` o `TGA`, tanto en el archivo de consulta como en el de referencias.
+
+Mientras realizas estas pruebas, Slurm mantiene reservados los recursos que has solicitado. Puedes comprobarlo en cualquier momento mediante:
+
+```bash
+squeue -u "$USER"
+```
+
+Una vez que hayas terminado de trabajar, ejecuta lo siguiente para finalizar la sesión interactiva:
+
+```bash
+exit
+```
+
+Con ello saldrás de la terminal abierta mediante `srun`.
+
+> [!IMPORTANT]
+> Recuerda que, mientras mantengas abierta una reserva interactiva, estarás ocupando recursos del clúster, incluso aunque no estés ejecutando ningún comando. Por ello, es importante finalizarla cuando ya no la necesites.
+
+En este momento seguirás dentro de la conexión SSH al HPC simulado, pero ya no tendrás recursos de cálculo reservados.
+
+**Reflexiona:** ¿Qué ventajas y desventajas encuentras en trabajar de manera interactiva frente al envío de trabajos mediante `sbatch`?
+
+## 4. Cierra la sesión y guarda el resultado
+
+Si el prompt empieza por `hpc@`, ejecuta `exit` otra vez para cerrar la sesión SSH. En la terminal de Codespaces, ejecuta `whoami` y comprueba que muestra `alumno`.
 
 Desde la carpeta del repositorio en esa terminal, copia el TSV para poder descargarlo desde el explorador del editor. Sustituye `123` por el identificador de tu trabajo.
 
